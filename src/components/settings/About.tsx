@@ -1,8 +1,9 @@
-import { Bug, Mail } from "lucide-react";
-import type { MouseEvent } from "react";
+import { Bug, Mail, ScrollText } from "lucide-react";
+import { type MouseEvent, useState } from "react";
 import { openLink } from "../../api/profiles";
 import { useApp } from "../../context";
 import Button from "../Button";
+import Dialog from "../Dialog";
 import { version } from "../../../package.json";
 
 const LINKS: Record<"developer" | "repository" | "email", [url: string, shown: string]> = {
@@ -13,6 +14,10 @@ const LINKS: Record<"developer" | "repository" | "email", [url: string, shown: s
 
 export default function About() {
   const { t, fail } = useApp();
+  const [notices, setNotices] = useState<string | null>(null);
+  // Large, so it is loaded only when asked for. It is part of the app.
+  const showNotices = () =>
+    import("../../../THIRD-PARTY-NOTICES.txt?raw").then((file) => setNotices(file.default), fail);
   const link = (key: keyof typeof LINKS) => (
     <a
       href={LINKS[key][0]}
@@ -54,7 +59,15 @@ export default function About() {
           <dt>{t.credits.repository}</dt><dd>{link("repository")}</dd>
         </dl>
         <p className="meta" dir="ltr">{t.credits.rights}</p>
+        <Button variant="quiet" icon={ScrollText} onClick={showNotices}>{t.credits.licenses}</Button>
       </section>
+      {notices !== null && (
+        <Dialog labelledBy="notices-title" className="notices" onClose={() => setNotices(null)}>
+          <h2 id="notices-title">{t.credits.licenses}</h2>
+          <pre tabIndex={0} dir="ltr">{notices}</pre>
+          <Button data-autofocus onClick={() => setNotices(null)}>{t.credits.close}</Button>
+        </Dialog>
+      )}
     </>
   );
 }

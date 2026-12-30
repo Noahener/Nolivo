@@ -12,9 +12,9 @@
 
 Debian, Ubuntu and relatives (needs `libwebkit2gtk-4.1`, installed by apt):
 
-    sudo apt install ./Nolivo_1.0.1_amd64.deb
+    sudo apt install ./Nolivo_1.0.2_amd64.deb
 
-Fedora and relatives: `sudo dnf install ./Nolivo-1.0.1-1.x86_64.rpm` (not
+Fedora and relatives: `sudo dnf install ./Nolivo-1.0.2-1.x86_64.rpm` (not
 installation tested). Sound and video playback need GStreamer plugins. "Keep
 unlocked on this device" needs a Secret Service such as GNOME Keyring or KWallet.
 

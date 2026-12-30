@@ -174,6 +174,15 @@ test("F11 toggles full screen and the title bar follows the theme", async () => 
   expect(frame.setWindowTheme).toHaveBeenLastCalledWith("dark");
 });
 
+test("the third-party licences can be read inside the app", async () => {
+  await start();
+  await settings("About Nolivo");
+  await click("Third-party licenses");
+  expect(await screen.findByText(/SIL OPEN FONT LICENSE/)).toBeTruthy();
+  await click("Close");
+  expect(screen.queryByText(/SIL OPEN FONT LICENSE/)).toBeNull();
+});
+
 test("every error the new commands report has words in both languages", async () => {
   const { strings } = await import("./i18n");
   for (const code of ["profile_name", "profile_name_taken", "too_many_profiles", "not_allowed_now",

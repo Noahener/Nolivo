@@ -1,5 +1,12 @@
 # Progress
 
+## 1.0.2 (2026-12-30): third-party notices
+
+`npm run licenses` writes `THIRD-PARTY-NOTICES.txt` from the Rust and npm
+production dependencies; About shows it. 12 packages ship no licence file and
+are listed with their declared licence. Not reviewed by a lawyer. The owner
+keeps "All Rights Reserved".
+
 ## 1.0.1 (2026-12-30): full screen and title bar theme
 
 The owner built 1.0.0 with the workflow, ran it on Windows and published it.

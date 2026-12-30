@@ -404,6 +404,8 @@ const en = {
     project: "Project",
     repository: "Repository",
     rights: "All Rights Reserved.",
+    licenses: "Third-party licenses",
+    close: "Close",
   },
   errors: {
     profile_name: "Enter a name of up to 60 characters.",
@@ -894,6 +896,8 @@ const ar: Strings = {
     project: "المشروع",
     repository: "المستودع",
     rights: "All Rights Reserved.",
+    licenses: "تراخيص المكتبات والخطوط",
+    close: "إغلاق",
   },
   errors: {
     profile_name: "اكتب اسم لحد 60 حرف.",

@@ -6,7 +6,7 @@
 
 Nolivo is a personal archive for your journal, notes, saved web pages and files.
 It runs on your own computer, works without an internet connection, and keeps
-its data encrypted by default. Version **1.0.1**.
+its data encrypted by default. Version **1.0.2**.
 
 - **Platforms:** tested on Linux. Windows builds and starts, but has
   **had very little testing on Windows**. See
@@ -85,7 +85,7 @@ Full instructions: [docs/install.md](docs/install.md).
 **Linux** (Debian, Ubuntu and relatives):
 
 ```
-sudo apt install ./Nolivo_1.0.1_amd64.deb
+sudo apt install ./Nolivo_1.0.2_amd64.deb
 ```
 
 An `.rpm` is also produced for Fedora and relatives (built, not installation
@@ -174,6 +174,7 @@ files to edit. Shortcuts: `Ctrl/Cmd+N` new, `Ctrl/Cmd+Shift+N` quick capture,
 
 - [Troubleshooting](docs/troubleshooting.md)
 - [Known limitations](docs/known-limitations.md)
+- [Release notes 1.0.2](docs/release-notes-1.0.2.md)
 - [Release notes 1.0.1](docs/release-notes-1.0.1.md)
 - [Release notes 1.0.0](docs/release-notes-1.0.0.md)
 
@@ -186,7 +187,9 @@ Copyright © Yousef Adel. **All Rights Reserved.** No permission to copy, modify
 or distribute is granted by publishing this source.
 
 Bundled third-party components (fonts, libraries, SQLCipher, OpenSSL, pdf.js
-and others) keep their own licenses.
+and others) keep their own licenses:
+[THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt), also shown in Settings →
+About. After changing dependencies, run `npm run licenses`.
 
 ## Contact and links
 

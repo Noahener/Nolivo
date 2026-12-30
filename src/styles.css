@@ -378,3 +378,5 @@ audio.media-view { width: 100%; }
 .onboarding { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-4); }
 .onboarding > .field { align-self: stretch; }
 .row-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.notices { display: flex; flex-direction: column; gap: var(--s-3); }
+.notices pre { max-height: 60vh; overflow: auto; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--t-small, inherit); }
