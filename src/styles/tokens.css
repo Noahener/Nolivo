@@ -1,0 +1,116 @@
+/*
+ * Nolivo design tokens: Midnight Lavender, Balanced Dark, compact density.
+ * The only file with raw colors and sizes. See DESIGN_SYSTEM.md.
+ */
+:root {
+  --page-surface: #ffffff;
+  /* Spacing, on a 4px grid */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px;
+
+  /* Radius and border */
+  --r-sm: 6px; --r-md: 8px; --r-lg: 12px; --r-xl: 16px;
+  --border-width: 1px;
+
+  /* Density */
+  --h-button: 34px; --h-input: 36px; --h-nav: 32px; --h-toolbar: 40px;
+  --icon: 16px; --icon-sm: 14px;
+  --sidebar: 224px; --rail: 52px; --list-pane: 300px;
+  --measure: 44rem;
+  --h-compact: 28px; --h-mini: 24px; --h-search: 40px; --page-end: 64px;
+
+  /* Focus and opacity. Tints mix a theme color with transparent. */
+  --focus-width: 2px; --focus-offset: 2px;
+  --tint-selection: 35%; --tint-pressed: 18%; --tint-selected: 14%; --tint-selected-border: 45%;
+
+  /* Type scale */
+  --t-display: 1.875rem; --t-h1: 1.5rem; --t-h2: 1.25rem; --t-h3: 1rem;
+  --t-body: 0.875rem; --t-secondary: 0.8125rem; --t-caption: 0.75rem; --t-micro: 0.6875rem;
+  --t-writing: 1.0625rem; --t-title: 1.625rem;
+  --leading: 1.5; --leading-writing: 1.75;
+
+  --font-ui: "Inter Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-editorial: "Newsreader Variable", "IBM Plex Sans Arabic", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Motion */
+  --fast: 120ms; --standard: 180ms; --slow: 240ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Arabic reads small at the Latin size, and needs more line height. */
+:root:lang(ar) {
+  --font-ui: "IBM Plex Sans Arabic", "Inter Variable", system-ui, sans-serif;
+  --t-body: 0.9375rem; --t-secondary: 0.875rem; --t-caption: 0.8125rem; --t-micro: 0.75rem;
+  --leading: 1.65; --leading-writing: 1.9;
+}
+
+/* Light theme (default) */
+:root {
+  color-scheme: light;
+  --bg: #f6f4f1;
+  --sidebar-bg: #efedf2;
+  --surface: #ffffff;
+  --elevated: #ffffff;
+  --hover: #e8e5ec;
+  --border: #e5e0ea;
+  --border-control: #8b8597;
+  --text: #262330;
+  --text-2: #67626f;
+  --text-3: #6f6a79;
+  --text-disabled: #a8a3b0;
+  --accent: var(--pick-light, #7658b5);
+  --accent-hover: var(--pick-light-hover, #5f4596);
+  --rose: #c0628e;
+  --success: #3f6c4e;
+  --warning: #855a18;
+  --error: #a8424a;
+  --info: #5269a8;
+  --on-error: #ffffff;
+  --shadow: 0 12px 32px rgb(38 35 48 / 0.16);
+  --scrim: rgb(38 35 48 / 0.32);
+}
+
+/* Dark theme: chosen by the system, or explicitly. Keep both blocks identical. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #12111a; --sidebar-bg: #191823; --surface: #191823; --elevated: #242230;
+    --hover: #2c2939; --border: #343140; --border-control: #736d86;
+    --text: #f3f0f8; --text-2: #b4afbf; --text-3: #948ea1; --text-disabled: #5c5768;
+    --accent: var(--pick-dark, #b9a0f6); --accent-hover: var(--pick-dark-hover, #d4c5fa); --rose: #e7a6c3;
+    --success: #a6bdaa; --warning: #e8c58c; --error: #e49a9a; --info: #a8b8e8;
+    --on-error: #12111a;
+    --shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+    --scrim: rgb(5 4 10 / 0.6);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #12111a; --sidebar-bg: #191823; --surface: #191823; --elevated: #242230;
+  --hover: #2c2939; --border: #343140; --border-control: #736d86;
+  --text: #f3f0f8; --text-2: #b4afbf; --text-3: #948ea1; --text-disabled: #5c5768;
+  --accent: var(--pick-dark, #b9a0f6); --accent-hover: var(--pick-dark-hover, #d4c5fa); --rose: #e7a6c3;
+  --success: #a6bdaa; --warning: #e8c58c; --error: #e49a9a; --info: #a8b8e8;
+  --on-error: #12111a;
+  --shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  --scrim: rgb(5 4 10 / 0.6);
+}
+
+/* Primary action is the same lavender in both themes; white text passes on it. */
+:root {
+  --action: var(--pick-action, #7658b5);
+  --action-hover: var(--pick-action-hover, #6a4ea6);
+  --action-active: var(--pick-action-active, #5d4393);
+  --on-action: #ffffff;
+}
+
+/* Accent presets. Lavender is the default and needs no rule. */
+:root[data-accent="blue"] { --pick-light: #2f62a8; --pick-light-hover: #244d86; --pick-dark: #9dc0f2; --pick-dark-hover: #c3d9f8; --pick-action: #2f62a8; --pick-action-hover: #285592; --pick-action-active: #22487c; }
+:root[data-accent="teal"] { --pick-light: #1d6b6b; --pick-light-hover: #155454; --pick-dark: #83cfc9; --pick-dark-hover: #aee2de; --pick-action: #1d6b6b; --pick-action-hover: #195c5c; --pick-action-active: #154e4e; }
+:root[data-accent="green"] { --pick-light: #3d6b35; --pick-light-hover: #2f542a; --pick-dark: #a3cf98; --pick-dark-hover: #c4e2bc; --pick-action: #3d6b35; --pick-action-hover: #345c2d; --pick-action-active: #2c4e26; }
+:root[data-accent="rose"] { --pick-light: #a23c68; --pick-light-hover: #823053; --pick-dark: #eda6c4; --pick-dark-hover: #f6c8da; --pick-action: #a23c68; --pick-action-hover: #8c345a; --pick-action-active: #772c4c; }
+:root[data-accent="amber"] { --pick-light: #855008; --pick-light-hover: #6a3f06; --pick-dark: #eec37e; --pick-dark-hover: #f6daae; --pick-action: #855008; --pick-action-hover: #724407; --pick-action-active: #603906; }
+:root[data-accent="slate"] { --pick-light: #4d5868; --pick-light-hover: #3c4552; --pick-dark: #b7c1d1; --pick-dark-hover: #d3dae5; --pick-action: #4d5868; --pick-action-hover: #434c5a; --pick-action-active: #39414d; }
+
+/* Swatches in Settings and onboarding. */
+:root { --swatch-lavender: #7658b5; --swatch-blue: #2f62a8; --swatch-teal: #1d6b6b; --swatch-green: #3d6b35; --swatch-rose: #a23c68; --swatch-amber: #855008; --swatch-slate: #4d5868; }

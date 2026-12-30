@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Nolivo",
+  "version": "1.0.0",
+  "identifier": "com.nolivo.app",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Nolivo",
+        "width": 1100,
+        "height": 760,
+        "minWidth": 420,
+        "minHeight": 520
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src blob:; worker-src 'self' blob:; connect-src ipc: http://ipc.localhost",
+      "devCsp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "publisher": "Yousef Adel",
+    "copyright": "All Rights Reserved.",
+    "homepage": "https://github.com/Noahener/nolivo",
+    "category": "Productivity",
+    "shortDescription": "Local-first personal archive",
+    "longDescription": "Your Life. Your Knowledge. Your Archive. A personal archive for journal entries, notes, saved web pages and files, stored on your own computer."
+  },
+  "mainBinaryName": "nolivo"
+}

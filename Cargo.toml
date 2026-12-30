@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = ["crates/nolivo-core", "src-tauri"]
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
+
+# Argon2id is unusably slow unoptimized.
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3
