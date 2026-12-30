@@ -63,8 +63,75 @@ jobs:
           else
             npx tauri android build --debug --apk --target aarch64
           fi
+      - name: Sign and verify release APK
+        if: inputs.mode == 'release'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          RAW_APK="$(find src-tauri/gen/android/app/build/outputs/apk -name '*-release*.apk' | head -n 1)"
+          if [ -z "$RAW_APK" ]; then
+            echo "::error::No release APK found."
+            exit 1
+          fi
+          VERSION="$(node -p "require('./package.json').version")"
+          mkdir -p dist-apk
+          ALIGNED="dist-apk/aligned.apk"
+          "$BUILD_TOOLS/zipalign" -p -f 4 "$RAW_APK" "$ALIGNED"
+
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+            echo "Signing release APK with repository keystore secret."
+            KEYSTORE="$RUNNER_TEMP/nolivo-release.jks"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
+            OUT_APK="dist-apk/Nolivo_${VERSION}_android.apk"
+            "$BUILD_TOOLS/apksigner" sign \
+              --ks "$KEYSTORE" \
+              --ks-key-alias "$ANDROID_KEY_ALIAS" \
+              --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+              --key-pass env:ANDROID_KEY_PASSWORD \
+              --out "$OUT_APK" \
+              "$ALIGNED"
+            rm -f "$KEYSTORE"
+          else
+            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret found; signing with a temporary test key so the APK can be installed for testing. Do not publish this test-signed APK as a final release."
+            TEST_KS="$RUNNER_TEMP/nolivo-test.jks"
+            TEST_PASS="android"
+            keytool -genkeypair -v \
+              -keystore "$TEST_KS" \
+              -storepass "$TEST_PASS" \
+              -keypass "$TEST_PASS" \
+              -alias nolivo-test \
+              -keyalg RSA -keysize 2048 -validity 365 \
+              -dname "CN=Nolivo Test"
+            OUT_APK="dist-apk/Nolivo_${VERSION}_android-test.apk"
+            export TEST_KEY_PASS="$TEST_PASS"
+            "$BUILD_TOOLS/apksigner" sign \
+              --ks "$TEST_KS" \
+              --ks-key-alias nolivo-test \
+              --ks-pass env:TEST_KEY_PASS \
+              --key-pass env:TEST_KEY_PASS \
+              --out "$OUT_APK" \
+              "$ALIGNED"
+            unset TEST_KEY_PASS
+            rm -f "$TEST_KS"
+          fi
+
+          rm -f "$ALIGNED"
+          "$BUILD_TOOLS/apksigner" verify --print-certs "$OUT_APK"
+          ls -lh "$OUT_APK"
       - uses: actions/upload-artifact@v4
+        if: inputs.mode == 'release'
         with:
-          name: nolivo-android-${{ inputs.mode || 'debug' }}
+          name: nolivo-android-release
+          path: dist-apk/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: inputs.mode != 'release'
+        with:
+          name: nolivo-android-debug
           path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
