@@ -4,6 +4,7 @@ version = "1.0.2"
 authors = ["Yousef Adel <noahworks@proton.me>"]
 repository = "https://github.com/Noahener/nolivo"
 publish = false
+license = "MPL-2.0"
 description = "Nolivo: local-first personal archive"
 edition = "2024"
 
@@ -22,9 +23,16 @@ serde_json = "1"
 zeroize = "1"
 nolivo-core = { path = "../crates/nolivo-core" }
 tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
 tauri-plugin-opener = "2"
+uuid = { version = "1", features = ["v4"] }
 # The operating system's secret store, for the optional "keep unlocked".
 # Pure Rust on Linux (Secret Service over D-Bus).
+base64 = "0.22"
+
+# Android has no store in this library (it would fall back to a mock), see
+# keychain_none.rs and docs/mobile-plan.md.
+[target.'cfg(not(target_os = "android"))'.dependencies]
 keyring = { version = "3", features = [
     "apple-native",
     "windows-native",
@@ -32,4 +40,3 @@ keyring = { version = "3", features = [
     "async-io",
     "crypto-rust",
 ] }
-base64 = "0.22"

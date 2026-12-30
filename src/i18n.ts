@@ -1,7 +1,7 @@
 export type Lang = "en" | "ar";
 
 const en = {
-  nav: { home: "Home", journal: "Journal", notes: "Notes", web: "Web", library: "Library", memory: "Memory", explore: "Explore", backup: "Backup", settings: "Settings", security: "Security", trash: "Trash" },
+  nav: { home: "Home", journal: "Journal", notes: "Notes", web: "Web", library: "Library", memory: "Memory", explore: "Explore", backup: "Backup", settings: "Settings", security: "Security", trash: "Trash", more: "More" },
   note: "Note",
   notes: {
     new: "New note",
@@ -24,6 +24,8 @@ const en = {
     task: "Checklist",
     quote: "Quote",
     code: "Code",
+    undo: "Undo",
+    redo: "Redo",
     nothing: "Nothing to read yet.",
   },
   capture: {
@@ -98,6 +100,14 @@ const en = {
     newerPartial: "A newer, incomplete version exists. The complete one is shown.",
     missing: "Not saved",
     damaged: "This copy could not be read.",
+    offlineReady: "Available offline",
+    offlinePartial: "Partially available offline",
+    onlineOnly: "Link only — needs internet",
+  },
+  share: {
+    title: "Shared with Nolivo",
+    saveWeb: "Save to Web",
+    capture: "Quick capture",
   },
   tagline: "Your Life. Your Knowledge. Your Archive.",
   newEntry: "New entry",
@@ -270,6 +280,8 @@ const en = {
     lockHelp: "Locking closes the archive. Ctrl/⌘ + L locks from anywhere.",
     lockNow: "Lock now",
     autoLock: "Lock automatically after",
+    lockOnBackground: "Lock when leaving the app",
+    lockOnBackgroundHelp: "Closes an encrypted archive whenever Nolivo moves to the background. App lock is separate from encryption at rest.",
     never: "Never",
     minutes: { "5": "5 minutes", "15": "15 minutes", "60": "1 hour" },
     changeTitle: "Change password",
@@ -391,9 +403,8 @@ const en = {
   },
   bug: {
     title: "Found a problem?",
-    help: "This opens a new report in your browser or mail program, filled in with only the Nolivo version and your operating system. Nothing is sent until you send it. Please do not include private content from your archive.",
+    help: "This opens a new issue in your browser, filled in with only the Nolivo version and your operating system. Nothing is sent until you send it. Please do not include private content from your archive.",
     report: "Report a bug",
-    byEmail: "Report by email",
   },
   credits: {
     title: "Credits",
@@ -403,11 +414,12 @@ const en = {
     email: "Contact",
     project: "Project",
     repository: "Repository",
-    rights: "All Rights Reserved.",
+    rights: "Licensed under MPL-2.0.",
     licenses: "Third-party licenses",
     close: "Close",
   },
   errors: {
+    not_on_mobile: "Opening files in another app is not available on mobile yet. Save a copy instead.",
     profile_name: "Enter a name of up to 60 characters.",
     profile_name_taken: "Another profile already has that name.",
     too_many_profiles: "No more profiles can be added.",
@@ -493,7 +505,7 @@ const en = {
 export type Strings = typeof en;
 
 const ar: Strings = {
-  nav: { home: "الرئيسية", journal: "اليوميات", notes: "الملاحظات", web: "الويب", library: "المكتبة", memory: "الذاكرة", explore: "استكشاف", backup: "النسخ الاحتياطي", settings: "الإعدادات", security: "الأمان", trash: "المهملات" },
+  nav: { home: "الرئيسية", journal: "اليوميات", notes: "الملاحظات", web: "الويب", library: "المكتبة", memory: "الذاكرة", explore: "استكشاف", backup: "النسخ الاحتياطي", settings: "الإعدادات", security: "الأمان", trash: "المهملات", more: "المزيد" },
   note: "ملاحظة",
   notes: {
     new: "ملاحظة جديدة",
@@ -516,6 +528,8 @@ const ar: Strings = {
     task: "قائمة مهام",
     quote: "اقتباس",
     code: "كود",
+    undo: "تراجع",
+    redo: "إعادة",
     nothing: "مفيش حاجة تتقري لسه.",
   },
   capture: {
@@ -590,6 +604,14 @@ const ar: Strings = {
     newerPartial: "فيه نسخة أحدث بس ناقصة. المعروضة هي الكاملة.",
     missing: "ماتحفظش",
     damaged: "تعذرت قراءة النسخة دي.",
+    offlineReady: "متاحة من غير نت",
+    offlinePartial: "متاحة جزئيًا من غير نت",
+    onlineOnly: "رابط بس — محتاج نت",
+  },
+  share: {
+    title: "تمت المشاركة مع Nolivo",
+    saveWeb: "احفظ في الويب",
+    capture: "تسجيل سريع",
   },
   tagline: "حياتك. معرفتك. أرشيفك.",
   newEntry: "تدوينة جديدة",
@@ -762,6 +784,8 @@ const ar: Strings = {
     lockHelp: "القفل بيقفل الأرشيف. Ctrl/⌘ + L بيقفل من أي مكان.",
     lockNow: "اقفل دلوقتي",
     autoLock: "اقفل تلقائياً بعد",
+    lockOnBackground: "اقفل لما تطلع من التطبيق",
+    lockOnBackgroundHelp: "بيقفل الأرشيف المشفّر كل ما Nolivo يروح للخلفية. قفل التطبيق منفصل عن تشفير البيانات.",
     never: "أبداً",
     minutes: { "5": "5 دقايق", "15": "15 دقيقة", "60": "ساعة" },
     changeTitle: "غيّر كلمة السر",
@@ -883,9 +907,8 @@ const ar: Strings = {
   },
   bug: {
     title: "لقيت مشكلة؟",
-    help: "ده بيفتح بلاغ جديد في المتصفح أو برنامج الإيميل، مكتوب فيه رقم إصدار Nolivo ونظام التشغيل بس. مفيش حاجة بتتبعت إلا لما تبعتها انت. من فضلك ماتكتبش محتوى خاص من أرشيفك.",
+    help: "ده بيفتح بلاغ جديد في المتصفح، مكتوب فيه رقم إصدار Nolivo ونظام التشغيل بس. مفيش حاجة بتتبعت إلا لما تبعتها انت. من فضلك ماتكتبش محتوى خاص من أرشيفك.",
     report: "بلّغ عن مشكلة",
-    byEmail: "بلّغ بالإيميل",
   },
   credits: {
     title: "صنّاع التطبيق",
@@ -895,11 +918,12 @@ const ar: Strings = {
     email: "للتواصل",
     project: "المشروع",
     repository: "المستودع",
-    rights: "All Rights Reserved.",
+    rights: "Licensed under MPL-2.0.",
     licenses: "تراخيص المكتبات والخطوط",
     close: "إغلاق",
   },
   errors: {
+    not_on_mobile: "فتح الملفات في تطبيق تاني لسه مش متاح على الموبايل. تقدر تحفظ نسخة منها.",
     profile_name: "اكتب اسم لحد 60 حرف.",
     profile_name_taken: "فيه ملف شخصي تاني بنفس الاسم.",
     too_many_profiles: "مينفعش تضيف ملفات شخصية أكتر.",

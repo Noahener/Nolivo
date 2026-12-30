@@ -20,6 +20,8 @@ interface Props extends AppearanceProps {
   onLanguage: () => void;
   autoLock: AutoLock;
   onAutoLock: (value: AutoLock) => void;
+  lockOnBackground: boolean;
+  onLockOnBackground: (value: boolean) => void;
   onLock: () => void;
   info: ArchiveInfo;
   onEncryption: () => void;
@@ -64,6 +66,8 @@ export default function Settings(props: Props) {
         <Security
           autoLock={props.autoLock}
           onAutoLock={props.onAutoLock}
+          lockOnBackground={props.lockOnBackground}
+          onLockOnBackground={props.onLockOnBackground}
           onLock={props.onLock}
           encrypted={props.info.encrypted}
           onEncryption={props.onEncryption}

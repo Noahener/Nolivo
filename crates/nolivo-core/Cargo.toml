@@ -4,6 +4,7 @@ version = "1.0.2"
 authors = ["Yousef Adel <noahworks@proton.me>"]
 repository = "https://github.com/Noahener/nolivo"
 publish = false
+license = "MPL-2.0"
 edition = "2024"
 description = "Shared Rust core: database, items, search. No Tauri or UI dependencies."
 

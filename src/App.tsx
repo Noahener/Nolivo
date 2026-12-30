@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CircleAlert, Undo2, X } from "lucide-react";
+import BottomNav from "./components/BottomNav";
 import Button from "./components/Button";
 import QuickCapture from "./components/QuickCapture";
+import ShareBanner from "./components/ShareBanner";
 import Sidebar from "./components/Sidebar";
 import { AppContext, type View } from "./context";
 import { type Lang, errorText, strings } from "./i18n";
 import { type Theme, applyTheme, readPreference, storePreference } from "./lib/preferences";
 import { undoSuggestion } from "./api/items";
+import { type SharedItem, onSharedItem, takeSharedItem } from "./api/share";
 import { setWindowTheme, toggleFullscreen } from "./api/window";
 import { archiveInfo, listProfiles, switchProfile } from "./api/profiles";
 import ProfilePicker from "./components/ProfilePicker";
@@ -18,6 +21,8 @@ import { lockArchive } from "./api/vault";
 import { onDraftFailure, savesDone } from "./lib/draft";
 import { useArchiveStatus } from "./lib/useArchiveStatus";
 import { AUTO_LOCK_MINUTES, type AutoLock, useAutoLock } from "./lib/useAutoLock";
+import { useMobileLifecycle } from "./lib/useMobileLifecycle";
+import { usePhone } from "./lib/usePhone";
 import Backup from "./pages/Backup";
 import Explore from "./pages/Explore";
 import Recovery from "./pages/Recovery";
@@ -38,6 +43,7 @@ const ONE_PROFILE: ProfileList = { profiles: [{ id: DEFAULT_PROFILE, name: "" }]
 const UNKNOWN_INFO: ArchiveInfo = { encrypted: true, folder: "" };
 /** Auto-lock is a security choice, so each profile has its own. */
 const autoLockName = (profile: string) => (profile === DEFAULT_PROFILE ? "autolock" : `autolock.${profile}`);
+const bgLockName = (profile: string) => (profile === DEFAULT_PROFILE ? "bglock" : `bglock.${profile}`);
 
 const NOTHING_OPEN = { journal: null, note: null, web: null, library: null };
 const VIEWS = { journal: "journal", note: "notes", web: "web", library: "library" } as const;
@@ -62,12 +68,19 @@ export default function App() {
   const [autoLock, setAutoLock] = useState<AutoLock>(() =>
     readPreference("autolock", [...AUTO_LOCK_MINUTES], "15"),
   );
+  const [lockOnBackground, setLockOnBackground] = useState<boolean>(() =>
+    readPreference("bglock", ["yes", "no"], "no") === "yes",
+  );
+  const [shared, setShared] = useState<SharedItem | null>(null);
+  const [sharedWebUrl, setSharedWebUrl] = useState<string | null>(null);
+  const [captureSeed, setCaptureSeed] = useState<string | null>(null);
   const [appearance, setAppearance] = useState<Appearance>(readAppearance);
   const [profiles, setProfiles] = useState<ProfileList>(ONE_PROFILE);
   const [info, setInfo] = useState<ArchiveInfo>(UNKNOWN_INFO);
   const [section, setSection] = useState<Section>("general");
   const [onboarding, setOnboarding] = useState(false);
   const t = strings[lang];
+  const phone = usePhone();
   const draftsFailed = useCallback(() => setError("draft_not_saved"), []);
   const { state: archive, check: checkArchive } = useArchiveStatus(draftsFailed);
   const ready = archive.kind === "ready";
@@ -78,6 +91,11 @@ export default function App() {
     storePreference(autoLockName(profiles.active), value);
   }, [profiles.active]);
 
+  const chooseLockOnBackground = useCallback((value: boolean) => {
+    setLockOnBackground(value);
+    storePreference(bgLockName(profiles.active), value ? "yes" : "no");
+  }, [profiles.active]);
+
   const loadProfiles = useCallback(() => {
     void Promise.resolve()
       .then(listProfiles)
@@ -85,6 +103,7 @@ export default function App() {
         if (!list?.profiles) return;
         setProfiles(list);
         setAutoLock(readPreference(autoLockName(list.active), [...AUTO_LOCK_MINUTES], "15"));
+        setLockOnBackground(readPreference(bgLockName(list.active), ["yes", "no"], "no") === "yes");
       })
       .catch(() => {});
   }, []);
@@ -121,13 +140,79 @@ export default function App() {
       setQuery("");
       setView("home");
       setCapturing(false);
+      setCaptureSeed(null);
       setCaptured(null);
       setHiddenId(null);
+      setShared(null);
+      setSharedWebUrl(null);
       checkArchive();
     }, setError);
   }, [checkArchive]);
   const encrypted = info.encrypted;
   useAutoLock(autoLock, ready && encrypted && !onboarding, lock);
+
+  // Pull any link/text shared into Nolivo via the OS Share Sheet.
+  useEffect(() => {
+    if (!ready) return;
+    let active = true;
+    let unlisten: (() => void) | undefined;
+    void Promise.resolve()
+      .then(() => takeSharedItem())
+      .then((item) => {
+        if (active && item) setShared(item);
+      })
+      .catch(() => {});
+    void Promise.resolve()
+      .then(() => onSharedItem((item) => {
+        if (active) setShared(item);
+      }))
+      .then((stop) => {
+        if (active) unlisten = stop;
+        else stop?.();
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+      unlisten?.();
+    };
+  }, [ready]);
+
+  const handleBack = useCallback(() => {
+    if (!ready) return false;
+    if (capturing) {
+      setCapturing(false);
+      setCaptureSeed(null);
+      return true;
+    }
+    const openDialog = document.querySelector("dialog[open]") as HTMLDialogElement | null;
+    if (openDialog) {
+      openDialog.close();
+      return true;
+    }
+    const kindByView: Partial<Record<View, ItemKind>> = {
+      journal: "journal",
+      notes: "note",
+      web: "web",
+      library: "library",
+    };
+    const kind = kindByView[view];
+    if (kind && openIds[kind] !== null) {
+      setOpenIds((all) => ({ ...all, [kind]: null }));
+      return true;
+    }
+    if (view !== "home") {
+      setView("home");
+      return true;
+    }
+    return false;
+  }, [ready, capturing, view, openIds]);
+
+  useMobileLifecycle({
+    lockable: ready && encrypted && !onboarding,
+    lockOnBackground,
+    onLock: lock,
+    onBack: phone ? handleBack : undefined,
+  });
 
   // Pages load their data when shown, so only remembered selections need clearing.
   const onRestored = useCallback(() => {
@@ -282,24 +367,45 @@ export default function App() {
     );
   }
 
+  const activeProfile = profiles.profiles.length > 1 ? profiles.profiles.find((p) => p.id === profiles.active) : undefined;
+  const showProfiles = () => { setSection("profiles"); go("settings"); };
+
   return (
     <AppContext.Provider value={context}>
-      <div className={collapsed ? "shell collapsed" : "shell"}>
-        <Sidebar
-          view={view}
-          onView={go}
-          theme={theme}
-          onTheme={setTheme}
-          onLanguage={toggleLanguage}
-          collapsed={collapsed}
-          onCollapse={() => setCollapsed((c) => !c)}
-          onLock={encrypted ? lock : undefined}
-          profile={profiles.profiles.length > 1 ? profiles.profiles.find((p) => p.id === profiles.active) : undefined}
-          onProfile={() => { setSection("profiles"); go("settings"); }}
-          onCapture={() => setCapturing(true)}
-        />
+      <div className={phone ? "shell phone" : collapsed ? "shell collapsed" : "shell"}>
+        {!phone && (
+          <Sidebar
+            view={view}
+            onView={go}
+            theme={theme}
+            onTheme={setTheme}
+            onLanguage={toggleLanguage}
+            collapsed={collapsed}
+            onCollapse={() => setCollapsed((c) => !c)}
+            onLock={encrypted ? lock : undefined}
+            profile={activeProfile}
+            onProfile={showProfiles}
+            onCapture={() => setCapturing(true)}
+          />
+        )}
         <main>
           {errorBar}
+          {shared && (
+            <ShareBanner
+              item={shared}
+              onSaveWeb={(url) => {
+                setShared(null);
+                setSharedWebUrl(url);
+                go("web");
+              }}
+              onCapture={(text) => {
+                setShared(null);
+                setCaptureSeed(text);
+                setCapturing(true);
+              }}
+              onDismiss={() => setShared(null)}
+            />
+          )}
           {hiddenId && (
             <div className="notice" role="status">
               <span>{t.memory.hiddenNotice}</span>
@@ -315,7 +421,13 @@ export default function App() {
           )}
           {view === "journal" && <Journal openId={openIds.journal} />}
           {view === "notes" && <Notes openId={openIds.note} />}
-          {view === "web" && <WebArchive openId={openIds.web} />}
+          {view === "web" && (
+            <WebArchive
+              openId={openIds.web}
+              initialUrl={sharedWebUrl}
+              onInitialUsed={() => setSharedWebUrl(null)}
+            />
+          )}
           {view === "library" && <Library openId={openIds.library} />}
           {view === "memory" && (
             <Memory onSearch={(term) => { setQuery(term); go("explore"); }} />
@@ -333,6 +445,8 @@ export default function App() {
               onAppearance={setAppearance}
               autoLock={autoLock}
               onAutoLock={chooseAutoLock}
+              lockOnBackground={lockOnBackground}
+              onLockOnBackground={chooseLockOnBackground}
               onLock={lock}
               info={info}
               onEncryption={() => { loadInfo(); checkArchive(); }}
@@ -344,7 +458,24 @@ export default function App() {
           )}
           {view === "trash" && <Trash />}
         </main>
-        {capturing && <QuickCapture onClose={() => setCapturing(false)} onSaved={onCaptured} />}
+        {phone && (
+          <BottomNav
+            view={view}
+            onView={go}
+            onLanguage={toggleLanguage}
+            onCapture={() => setCapturing(true)}
+            onLock={encrypted ? lock : undefined}
+            profile={activeProfile}
+            onProfile={showProfiles}
+          />
+        )}
+        {capturing && (
+          <QuickCapture
+            initialText={captureSeed}
+            onClose={() => { setCapturing(false); setCaptureSeed(null); }}
+            onSaved={(kind) => { setCaptureSeed(null); onCaptured(kind); }}
+          />
+        )}
       </div>
     </AppContext.Provider>
   );

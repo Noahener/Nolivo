@@ -14,13 +14,14 @@ import Dialog from "./Dialog";
 const KINDS: ItemKind[] = ["journal", "note"];
 
 interface Props {
+  initialText?: string | null;
   onClose: () => void;
   onSaved: (kind: ItemKind) => void;
 }
 
-export default function QuickCapture({ onClose, onSaved }: Props) {
+export default function QuickCapture({ initialText, onClose, onSaved }: Props) {
   const { t } = useApp();
-  const [text, setText] = useState(readCapture);
+  const [text, setText] = useState(() => (initialText?.trim() ? initialText : readCapture()));
   const [kind, setKind] = useState<ItemKind>(() => readPreference("capture", KINDS, "journal"));
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<unknown>(null);

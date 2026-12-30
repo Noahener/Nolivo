@@ -1,10 +1,10 @@
 //! Backup and restore commands. Paths come only from native file pickers
 //! opened here; the web view never supplies one.
 
-use crate::{AppState, keychain};
-use nolivo_core::{BackupInfo, Error, Vault, is_inside};
+use crate::{AppState, keychain, mobile_files};
+use nolivo_core::{BackupInfo, Error, Vault};
 use serde::Serialize;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::UNIX_EPOCH;
 use tauri::{AppHandle, State};
@@ -56,10 +56,6 @@ fn code(error: Error) -> &'static str {
     error.code()
 }
 
-fn local(path: FilePath) -> CommandResult<PathBuf> {
-    path.into_path().map_err(|_| "file_error")
-}
-
 /// Returns `None` if the user closes the file picker.
 // Async, so the blocking dialog does not run on the main thread.
 #[tauri::command]
@@ -82,26 +78,34 @@ pub async fn create_backup(
     else {
         return Ok(None);
     };
-    let mut path = local(chosen)?;
-    if path.extension().is_none() {
-        path.set_extension(EXTENSION);
-    }
-    if is_inside(&path, &state.root) {
-        return Err("backup_location");
-    }
-    let info = state.vault()?.backup(&path).map_err(code)?;
-    Ok(Some(Created {
-        path: path.display().to_string(),
-        info,
-    }))
+    let mut created_info = None;
+    let shown = mobile_files::write_destination(
+        &app,
+        &state.root,
+        &chosen,
+        Some(EXTENSION),
+        |path| {
+            let info = state.vault()?.backup(path).map_err(code)?;
+            created_info = Some(info);
+            Ok(())
+        },
+    )?;
+    let info = created_info.ok_or("backup_failed")?;
+    Ok(Some(Created { path: shown, info }))
 }
 
-fn preview(vault: &mut Vault, path: &Path, secret: Option<&str>) -> CommandResult<Choice> {
-    let shown = path.display().to_string();
+fn preview(
+    vault: &mut Vault,
+    path: &Path,
+    shown: &str,
+    secret: Option<&str>,
+) -> CommandResult<Choice> {
     let (token, backup, current) = match vault.stage_restore(path, secret) {
         Ok(staged) => staged,
         Err(e) if e.code() == "backup_needs_password" => {
-            return Ok(Choice::NeedsPassword { path: shown });
+            return Ok(Choice::NeedsPassword {
+                path: shown.to_string(),
+            });
         }
         Err(e) => return Err(code(e)),
     };
@@ -112,11 +116,25 @@ fn preview(vault: &mut Vault, path: &Path, secret: Option<&str>) -> CommandResul
         .map(|d| d.as_millis() as u64);
     Ok(Choice::Ready(Preview {
         token,
-        path: shown,
+        path: shown.to_string(),
         file_modified,
         backup,
         current,
     }))
+}
+
+fn preview_chosen(
+    app: &AppHandle,
+    state: &State<'_, AppState>,
+    chosen: &FilePath,
+    secret: Option<&str>,
+) -> CommandResult<Choice> {
+    let staged = mobile_files::stage_input(app, &state.root, chosen, None)?;
+    let shown = match chosen {
+        FilePath::Url(_) => staged.name.clone(),
+        FilePath::Path(_) => staged.path.display().to_string(),
+    };
+    preview(&mut *state.vault()?, &staged.path, &shown, secret)
 }
 
 /// Picks and validates a backup. Nothing is changed.
@@ -136,18 +154,21 @@ pub async fn choose_backup(
     else {
         return Ok(None);
     };
-    let path = local(chosen)?;
-    let choice = preview(&mut *state.vault()?, &path, None)?;
-    *lock(&state.chosen) = Some(path);
+    let choice = preview_chosen(&app, &state, &chosen, None)?;
+    *lock(&state.chosen) = Some(chosen);
     Ok(Some(choice))
 }
 
 /// The picked backup, with its password or recovery key.
 #[tauri::command(async)]
-pub fn open_chosen_backup(state: State<AppState>, secret: String) -> CommandResult<Choice> {
+pub fn open_chosen_backup(
+    app: AppHandle,
+    state: State<AppState>,
+    secret: String,
+) -> CommandResult<Choice> {
     let secret = Zeroizing::new(secret);
-    let path = lock(&state.chosen).clone().ok_or("no_pending_restore")?;
-    preview(&mut *state.vault()?, &path, Some(&secret))
+    let chosen = lock(&state.chosen).clone().ok_or("no_pending_restore")?;
+    preview_chosen(&app, &state, &chosen, Some(&secret))
 }
 
 /// Replaces the archive with the backup the user was shown.

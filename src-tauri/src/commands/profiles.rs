@@ -100,7 +100,9 @@ pub fn switch_profile(state: State<AppState>, id: String) -> CommandResult<()> {
     };
     vault.lock();
     super::library::clear_opened(&previous);
+    crate::mobile_files::clear_staging(&state.root);
     *state.chosen.lock().unwrap_or_else(PoisonError::into_inner) = None;
+    *state.shared.lock().unwrap_or_else(PoisonError::into_inner) = None;
     *vault = open_profile(&next);
     Ok(())
 }
@@ -139,7 +141,7 @@ pub fn disable_encryption(state: State<AppState>, password: String) -> CommandRe
 
 /// A bug report starts with the version and the system, and nothing from the
 /// archive: no names, paths or content.
-fn bug_url(by_email: bool) -> String {
+fn bug_url() -> String {
     let body = format!(
         "What happened?%0A%0AWhat did you expect?%0A%0ASteps to reproduce:%0A%0A---%0ANolivo {} on {}",
         env!("CARGO_PKG_VERSION"),
@@ -147,11 +149,7 @@ fn bug_url(by_email: bool) -> String {
     )
     .replace(' ', "%20")
     .replace('?', "%3F");
-    if by_email {
-        format!("mailto:noahworks@proton.me?subject=Nolivo%20bug%20report&body={body}")
-    } else {
-        format!("https://github.com/Noahener/nolivo/issues/new?body={body}")
-    }
+    format!("https://github.com/Noahener/nolivo/issues/new?body={body}")
 }
 
 /// The links of About: credits and bug reports. The web view cannot open any other.
@@ -159,8 +157,8 @@ fn bug_url(by_email: bool) -> String {
 pub fn open_link(app: AppHandle, link: &str) -> CommandResult<()> {
     let bug;
     let url = match link {
-        "bug" | "bug_email" => {
-            bug = bug_url(link == "bug_email");
+        "bug" => {
+            bug = bug_url();
             bug.as_str()
         }
         "developer" => "https://github.com/Noahener",
@@ -176,16 +174,14 @@ pub fn open_link(app: AppHandle, link: &str) -> CommandResult<()> {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn bug_links_are_well_formed_and_carry_only_the_version_and_system() {
-        for by_email in [false, true] {
-            let url = super::bug_url(by_email);
-            assert!(!url.contains([' ', '\n']), "{url}");
-            assert_eq!(url.matches('?').count(), 1, "{url}");
-            assert!(url.ends_with(&format!(
-                "Nolivo%20{}%20on%20{}",
-                env!("CARGO_PKG_VERSION"),
-                std::env::consts::OS
-            )));
-        }
+    fn bug_link_is_well_formed_and_carries_only_the_version_and_system() {
+        let url = super::bug_url();
+        assert!(!url.contains([' ', '\n']), "{url}");
+        assert_eq!(url.matches('?').count(), 1, "{url}");
+        assert!(url.ends_with(&format!(
+            "Nolivo%20{}%20on%20{}",
+            env!("CARGO_PKG_VERSION"),
+            std::env::consts::OS
+        )));
     }
 }

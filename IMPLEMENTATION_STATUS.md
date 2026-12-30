@@ -37,7 +37,10 @@ State of version 1.0.0 (2026-12-30). Test history is in [PROGRESS.md](PROGRESS.m
 | Arabic interface, light/dark/system theme | UI tests, screenshots |
 | Local profiles: create, switch, rename, delete, isolation | core and UI tests, `tests/desktop/profiles.py` |
 | Encryption declined, turned off and on again, interrupted changes | core and UI tests, `tests/desktop/profiles.py` |
-| Settings, first-run guide, accent colors, credits, bug report links | UI tests, `tests/desktop/profiles.py` |
+| Settings, first-run guide, accent colors, credits, GitHub bug report link | UI tests, `tests/desktop/profiles.py` |
+| MPL-2.0 license (`LICENSE`, package/crate metadata, About, website) | UI tests |
+| F1 Mobile UI (bottom nav, More sheet, FAB, back button, keyboard layout, undo/redo, lock on background, share banner, offline badges) | `src/Phone.test.tsx`, `npm run build` |
+| F1 Mobile Rust staging (`mobile_files.rs`), Share queue (`share.rs`), Android Keystore ref (`NolivoKeystore.kt`), CI workflows | not built locally (no MSVC `link.exe`, Android SDK/NDK, or macOS on this host) |
 | Automated accessibility scan (axe) of every view, light and dark | run by hand on 1.0.0, no findings |
 | Upgrade of a 0.9.0 archive | `tests/desktop/upgrade.py` |
 | Linux `.deb` installs and passes the first-run check | run by hand in the build container |

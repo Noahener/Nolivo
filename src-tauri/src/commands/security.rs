@@ -71,6 +71,7 @@ pub fn recover(state: State<AppState>, recovery: String, password: String) -> Co
 pub fn lock_archive(state: State<AppState>) -> CommandResult<()> {
     state.vault()?.lock();
     super::library::clear_opened(&state.data_dir());
+    crate::mobile_files::clear_staging(&state.root);
     *state.chosen.lock().unwrap_or_else(|e| e.into_inner()) = None;
     Ok(())
 }

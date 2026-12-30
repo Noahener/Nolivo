@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, LoadingState } from "../components/states";
 import { useApp } from "../context";
 import { locale } from "../i18n";
 import { useLoad } from "../lib/useLoad";
+import { isCoarsePointer } from "../lib/usePhone";
 import type { Item } from "../types/item";
 
 interface Props {
@@ -57,7 +58,7 @@ export default function Explore({ query, onQuery }: Props) {
         <input
           type="search"
           dir="auto"
-          autoFocus
+          autoFocus={!isCoarsePointer()}
           aria-label={t.search}
           placeholder={t.search}
           value={query}

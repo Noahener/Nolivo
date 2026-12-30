@@ -1,6 +1,6 @@
 // Plain Markdown is what gets stored; this only helps write it and read it.
-import { Bold, Code, Heading2, Italic, List, ListChecks, type LucideIcon, Quote } from "lucide-react";
-import { type KeyboardEvent, type RefObject, useLayoutEffect, useRef } from "react";
+import { Bold, Code, Heading2, Italic, List, ListChecks, Quote, Redo2, Undo2, type LucideIcon } from "lucide-react";
+import { type KeyboardEvent, type RefObject, useLayoutEffect, useRef, useState } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useApp } from "../context";
@@ -85,9 +85,38 @@ interface Props {
   autoFocus?: boolean;
 }
 
+const MAX_UNDO = 100;
+
 export function MarkdownField({ value, onChange, area, autoFocus }: Props) {
   const { t } = useApp();
   const selection = useRef<[number, number] | null>(null);
+  const [past, setPast] = useState<string[]>([]);
+  const [future, setFuture] = useState<string[]>([]);
+
+  const record = (next: string) => {
+    if (next === value) return;
+    setPast((history) => [...history.slice(-(MAX_UNDO - 1)), value]);
+    setFuture([]);
+    onChange(next);
+  };
+
+  const undo = () => {
+    if (past.length === 0) return;
+    const prev = past[past.length - 1];
+    setPast((h) => h.slice(0, -1));
+    setFuture((h) => [value, ...h.slice(0, MAX_UNDO - 1)]);
+    onChange(prev);
+    area.current?.focus();
+  };
+
+  const redo = () => {
+    if (future.length === 0) return;
+    const next = future[0];
+    setFuture((h) => h.slice(1));
+    setPast((h) => [...h.slice(-(MAX_UNDO - 1)), value]);
+    onChange(next);
+    area.current?.focus();
+  };
 
   // Grow with the content, and keep the caret where an edit put it.
   useLayoutEffect(() => {
@@ -107,7 +136,7 @@ export function MarkdownField({ value, onChange, area, autoFocus }: Props) {
     const next = change({ text: value, start: el.selectionStart, end: el.selectionEnd });
     if (!next) return false;
     selection.current = [next.start, next.end];
-    onChange(next.text);
+    record(next.text);
     el.focus();
     return true;
   };
@@ -117,6 +146,8 @@ export function MarkdownField({ value, onChange, area, autoFocus }: Props) {
     const command = e.ctrlKey || e.metaKey;
     if (command && e.code === "KeyB") apply((x) => wrap(x, "**"));
     else if (command && e.code === "KeyI") apply((x) => wrap(x, "_"));
+    else if (command && e.code === "KeyZ" && e.shiftKey) redo();
+    else if (command && e.code === "KeyZ") undo();
     else if (e.key === "Enter" && !command && !e.shiftKey) {
       if (!apply(continueList)) return;
     } else return;
@@ -136,6 +167,8 @@ export function MarkdownField({ value, onChange, area, autoFocus }: Props) {
   return (
     <>
       <div className="md-tools" role="group" aria-label={t.markdown.toolbar}>
+        <Button variant="quiet" compact icon={Undo2} label={t.markdown.undo} disabled={past.length === 0} onClick={undo} />
+        <Button variant="quiet" compact icon={Redo2} label={t.markdown.redo} disabled={future.length === 0} onClick={redo} />
         {tools.map(([label, Icon, change]) => (
           <Button key={label} variant="quiet" compact icon={Icon} label={label} onClick={() => apply(change)} />
         ))}
@@ -149,7 +182,7 @@ export function MarkdownField({ value, onChange, area, autoFocus }: Props) {
         aria-label={t.body}
         placeholder={t.body}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => record(e.target.value)}
         onKeyDown={onKeyDown}
       />
     </>

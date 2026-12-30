@@ -16,6 +16,9 @@
   --icon: 16px; --icon-sm: 14px;
   --sidebar: 224px; --rail: 52px; --list-pane: 300px;
   --measure: 44rem;
+  --h-tab: 56px; --h-touch: 48px; --h-fab: 56px; --icon-touch: 22px;
+  --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px); --safe-right: env(safe-area-inset-right, 0px);
   --h-compact: 28px; --h-mini: 24px; --h-search: 40px; --page-end: 64px;
 
   /* Focus and opacity. Tints mix a theme color with transparent. */

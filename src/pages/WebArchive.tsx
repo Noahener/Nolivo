@@ -85,6 +85,8 @@ function Saved({ item, version, onRecapture, onRemoved, busy }: {
   const when = (ms: number) =>
     new Date(ms).toLocaleString(lang === "ar" ? "ar-EG" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
   const newerIncomplete = versions.data.some((c) => c.status === "partial" && c.captured_at > capture.captured_at);
+  const offlineReady = capture.status === "complete" && view !== null && view.missing.length === 0;
+  const offlinePartial = capture.status === "partial" || (view !== null && view.missing.length > 0);
 
   const remove = async () => {
     try {
@@ -101,6 +103,8 @@ function Saved({ item, version, onRecapture, onRemoved, busy }: {
     <div className="saved-page">
       <p className="saved-origin">
         <span className="badge">{t.web.saved}</span>
+        {offlineReady && <span className="badge offline">{t.web.offlineReady}</span>}
+        {offlinePartial && <span className="badge partial">{t.web.offlinePartial}</span>}
         <bdi dir="ltr" className="saved-url">{capture.final_url}</bdi>
       </p>
       <p className="hint">
@@ -157,10 +161,19 @@ function Saved({ item, version, onRecapture, onRemoved, busy }: {
   );
 }
 
-export default function WebArchive({ openId }: { openId: string | null }) {
+export default function WebArchive({ openId, initialUrl, onInitialUsed }: {
+  openId: string | null;
+  initialUrl?: string | null;
+  onInitialUsed?: () => void;
+}) {
   const { t, open } = useApp();
   const [url, setUrl] = useState("");
   const [version, setVersion] = useState(0);
+  useEffect(() => {
+    if (!initialUrl) return;
+    setUrl(initialUrl);
+    onInitialUsed?.();
+  }, [initialUrl, onInitialUsed]);
   const task = useCapture((item) => {
     setVersion((n) => n + 1);
     if (item.id !== openId) open(item.id, "web");

@@ -267,6 +267,45 @@ dialog p { margin-block: var(--s-2); }
   .quick-foot .hint { display: none; }
 }
 
+/* ---------- Phones: a touch screen that is not wide (lib/usePhone.ts) ---------- */
+/* env() insets are physical: the notch does not move when the text direction does. */
+.shell.phone { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; padding: var(--safe-top) var(--safe-right) 0 var(--safe-left); transition: none; }
+.shell.phone .page { padding-bottom: calc(var(--h-fab) + var(--s-8)); }
+.shell.phone .detail { padding-bottom: calc(var(--h-fab) + var(--s-6)); }
+.bottom-nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding-bottom: var(--safe-bottom); background: var(--sidebar-bg); border-top: var(--border-width) solid var(--border); }
+button.tab { flex-direction: column; justify-content: center; gap: 2px; min-height: var(--h-tab); padding: 0 2px; background: transparent; border-color: transparent; color: var(--text-2); font-size: var(--t-micro); }
+button.tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.tab[aria-current] { color: var(--accent); font-weight: 600; }
+.tab svg, .sheet-row svg, .fab svg { width: var(--icon-touch); height: var(--icon-touch); flex: none; }
+button.fab { position: fixed; z-index: 5; inset-inline-end: var(--s-4); bottom: calc(var(--h-tab) + var(--safe-bottom) + var(--s-4)); width: var(--h-fab); height: var(--h-fab); justify-content: center; padding: 0; border-radius: 50%; box-shadow: var(--shadow); }
+dialog.sheet { width: 100%; max-width: 100%; margin-bottom: 0; border-radius: var(--r-xl) var(--r-xl) 0 0; padding-bottom: calc(var(--s-4) + var(--safe-bottom)); }
+.sheet ul { list-style: none; margin: 0; padding: 0; }
+button.sheet-row { width: 100%; min-height: var(--h-touch); justify-content: flex-start; gap: var(--s-3); background: transparent; border-color: transparent; }
+button.sheet-row[aria-current] { background: var(--hover); font-weight: 600; }
+.shell.phone .error { bottom: calc(var(--h-tab) + var(--safe-bottom) + var(--s-2)); }
+.shell.phone .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.shell.phone .tabs button { flex: none; white-space: nowrap; }
+.shell.phone .md-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.shell.phone .md-tools button { flex: none; }
+.share-banner { justify-content: space-between; align-items: center; }
+.share-body { display: flex; flex-direction: column; min-width: 0; flex: 1 1 14rem; }
+.share-preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); font-size: var(--t-caption); }
+.badge.offline { border-color: var(--success); color: var(--success); }
+.badge.partial { border-color: var(--warning); color: var(--warning); }
+/* When the soft keyboard is open, hide chrome so the editor keeps room. */
+:root[data-keyboard="open"] .bottom-nav,
+:root[data-keyboard="open"] button.fab { display: none; }
+:root[data-keyboard="open"] .shell.phone .error { bottom: var(--s-2); }
+@media (pointer: coarse) {
+  /* Fingers need more room, and iOS zooms into inputs set below 16px. */
+  :root { --h-button: var(--h-touch); --h-input: var(--h-touch); --h-compact: 40px; }
+  input, select, textarea { font-size: max(1rem, 1em); }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 30rem) {
+  :root { --h-tab: 44px; --h-fab: 48px; }
+  .shell.phone .page { padding-block: var(--s-4); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

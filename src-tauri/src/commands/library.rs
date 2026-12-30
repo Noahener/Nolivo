@@ -2,7 +2,7 @@
 //! interface thread, reports progress and can be cancelled.
 
 use super::web::net_policy;
-use crate::AppState;
+use crate::{AppState, mobile_files};
 use nolivo_core::{Book, Error, Item, LibraryEntry, MAX_LIBRARY_BYTES, StorageUse};
 use serde::Serialize;
 use std::fs::File;
@@ -94,12 +94,13 @@ pub async fn add_library_files(app: AppHandle) -> CommandResult<Option<Added>> {
         };
         for (index, file) in chosen.into_iter().enumerate() {
             let add = || -> CommandResult<(Item, bool)> {
-                let path = file.into_path().map_err(|_| "file_error")?;
-                let name = path
-                    .file_name()
-                    .map(|n| n.to_string_lossy().into_owned())
-                    .unwrap_or_default();
-                let mut source = File::open(&path).map_err(|_| "file_error")?;
+                let staged = mobile_files::stage_input(
+                    &app,
+                    &state.root,
+                    &file,
+                    Some(MAX_LIBRARY_BYTES),
+                )?;
+                let mut source = File::open(&staged.path).map_err(|_| "file_error")?;
                 let info = source.metadata().map_err(|_| "file_error")?;
                 if !info.is_file() {
                     return Err("file_error");
@@ -111,7 +112,7 @@ pub async fn add_library_files(app: AppHandle) -> CommandResult<Option<Added>> {
                 let db = vault.db().ok_or("archive_unavailable")?;
                 db.add_library_file(
                     &mut source,
-                    &name,
+                    &staged.name,
                     "",
                     &cancel,
                     &mut reporter(app.clone(), index + 1),
@@ -298,6 +299,9 @@ fn opened_folder(data_dir: &Path) -> CommandResult<PathBuf> {
 /// warns before calling this.
 #[tauri::command]
 pub async fn open_externally(app: AppHandle, id: String) -> CommandResult<()> {
+    if cfg!(mobile) {
+        return Err("not_on_mobile");
+    }
     background(&app, move |app| {
         let state = app.state::<AppState>();
         let file = state

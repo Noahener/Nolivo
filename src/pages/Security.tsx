@@ -18,13 +18,17 @@ import type { Keychain } from "../types/vault";
 interface Props {
   autoLock: AutoLock;
   onAutoLock: (value: AutoLock) => void;
+  lockOnBackground: boolean;
+  onLockOnBackground: (value: boolean) => void;
   onLock: () => void;
   encrypted: boolean;
   /** The archive changed between encrypted and not. */
   onEncryption: () => void;
 }
 
-export default function Security({ autoLock, onAutoLock, onLock, encrypted, onEncryption }: Props) {
+export default function Security({
+  autoLock, onAutoLock, lockOnBackground, onLockOnBackground, onLock, encrypted, onEncryption,
+}: Props) {
   const { t, fail } = useApp();
   const [keychain, setKeychain] = useState<Keychain | null>(null);
   const [current, setCurrent] = useState("");
@@ -119,6 +123,15 @@ export default function Security({ autoLock, onAutoLock, onLock, encrypted, onEn
             ))}
           </select>
         </div>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={lockOnBackground}
+            onChange={(e) => onLockOnBackground(e.target.checked)}
+          />
+          {t.security.lockOnBackground}
+        </label>
+        <p className="meta">{t.security.lockOnBackgroundHelp}</p>
         {keychain && (keychain.available ? (
           <>
             <label className="check">

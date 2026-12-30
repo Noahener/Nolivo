@@ -55,6 +55,25 @@ export default function Editor({ kind, item: given, onSaved, onDelete }: Props) 
 
   useEffect(() => storeDraft(draftId, dirty ? draft : null), [draftId, draft, dirty]);
 
+  // Persist unsaved edits immediately when a phone backgrounds or suspends the app.
+  const latestDraft = useRef({ draftId, draft, dirty });
+  latestDraft.current = { draftId, draft, dirty };
+  useEffect(() => {
+    const flush = () => {
+      const { draftId: id, draft: current, dirty: isDirty } = latestDraft.current;
+      if (isDirty) storeDraft(id, current);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", flush);
+    };
+  }, []);
+
   const change = (patch: Partial<Draft>) => {
     setTouched(true);
     setDraft((d) => ({ ...d, ...patch }));

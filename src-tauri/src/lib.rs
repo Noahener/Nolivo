@@ -1,17 +1,22 @@
 mod commands;
+#[cfg_attr(target_os = "android", path = "keychain_none.rs")]
 mod keychain;
+mod mobile_files;
 
 use nolivo_core::{Cancel, Profiles, Vault};
 use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use tauri::Manager;
+use tauri_plugin_dialog::FilePath;
 
 pub struct AppState {
     /// Writes are transactional, so a panic does not leave it inconsistent.
     vault: Mutex<Vault>,
-    /// The backup file the user picked, kept while its password is asked for.
-    pub chosen: Mutex<Option<PathBuf>>,
+    /// The backup or import file the user picked, kept while its password is asked for.
+    pub chosen: Mutex<Option<FilePath>>,
+    /// Incoming URL or text shared from another app via the OS Share Sheet.
+    pub shared: Mutex<Option<commands::share::SharedItem>>,
     /// The app data folder. Every profile's files are inside it.
     pub root: PathBuf,
     profiles: Mutex<Profiles>,
@@ -59,18 +64,24 @@ pub fn run() {
     tauri::Builder::default()
         // Native file pickers, used from Rust only: the web view gets no file access.
         .plugin(tauri_plugin_dialog::init())
+        // Rust-only access to Android content:// URIs and iOS security-scoped URLs.
+        // No fs capability is granted to the web view.
+        .plugin(tauri_plugin_fs::init())
         // Opens a file in another application, from Rust only and when asked.
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             // Platform-specific part: where the archive lives.
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
+            mobile_files::clear_staging(&dir);
+            // A phone runs one copy of an app, and not every Android version
+            // supports the file lock, which would then keep the archive closed.
             let lock = File::options()
                 .create(true)
                 .truncate(false)
                 .write(true)
                 .open(dir.join("nolivo.lock"))?;
-            let instance_lock = lock.try_lock().is_ok().then_some(lock);
+            let instance_lock = (cfg!(mobile) || lock.try_lock().is_ok()).then_some(lock);
             let profiles = Profiles::open(&dir)?;
             let vault = if instance_lock.is_some() {
                 // No profile keeps a half-made readable copy until it is opened.
@@ -86,6 +97,7 @@ pub fn run() {
             app.manage(AppState {
                 vault: Mutex::new(vault),
                 chosen: Mutex::new(None),
+                shared: Mutex::new(None),
                 root: dir,
                 profiles: Mutex::new(profiles),
                 cancel: Mutex::default(),
@@ -158,6 +170,7 @@ pub fn run() {
             commands::profiles::open_link,
             commands::window::set_window_theme,
             commands::window::toggle_fullscreen,
+            commands::share::take_shared_item,
             commands::security::archive_status,
             commands::security::setup_begin,
             commands::security::setup_confirm,

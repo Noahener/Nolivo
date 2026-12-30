@@ -152,17 +152,17 @@ test("about credits the developer and opens links outside the app", async () => 
   await start();
   await settings("About Nolivo");
   expect(says(/^Yousef Adel$/)).toBe(true);
-  expect(says(/^All Rights Reserved\.$/)).toBe(true);
+  expect(says(/MPL-2\.0/)).toBe(true);
   await act(async () => void fireEvent.click(screen.getByRole("link", { name: "github.com/Noahener/nolivo" })));
   expect(profiles.openLink).toHaveBeenCalledExactlyOnceWith("repository");
 });
 
-test("a bug can be reported from About, by issue or email", async () => {
+test("a bug can be reported from About as a GitHub issue", async () => {
   await start();
   await settings("About Nolivo");
   await click("Report a bug");
-  await click("Report by email");
-  expect(vi.mocked(profiles.openLink).mock.calls).toEqual([["bug"], ["bug_email"]]);
+  expect(screen.queryByRole("button", { name: /report by email/i })).toBeNull();
+  expect(vi.mocked(profiles.openLink).mock.calls).toEqual([["bug"]]);
 });
 
 test("F11 toggles full screen and the title bar follows the theme", async () => {

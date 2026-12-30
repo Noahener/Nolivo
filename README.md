@@ -183,8 +183,7 @@ leave private content out.
 
 ## License and copyright
 
-Copyright © Yousef Adel. **All Rights Reserved.** No permission to copy, modify
-or distribute is granted by publishing this source.
+Copyright © Yousef Adel. Licensed under the [Mozilla Public License 2.0 (MPL-2.0)](LICENSE).
 
 Bundled third-party components (fonts, libraries, SQLCipher, OpenSSL, pdf.js
 and others) keep their own licenses:

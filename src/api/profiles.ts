@@ -11,5 +11,5 @@ export const switchProfile = (id: string) => invoke<void>("switch_profile", { id
 export const archiveInfo = () => invoke<ArchiveInfo>("archive_info");
 export const setupPlain = () => invoke<void>("setup_plain");
 export const disableEncryption = (password: string) => invoke<void>("disable_encryption", { password });
-export type CreditLink = "developer" | "repository" | "email" | "bug" | "bug_email";
+export type CreditLink = "developer" | "repository" | "email" | "bug";
 export const openLink = (link: CreditLink) => invoke<void>("open_link", { link });

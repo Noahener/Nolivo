@@ -38,7 +38,7 @@
     "vitest": "^5.1.2"
   },
   "author": "Yousef Adel <noahworks@proton.me> (https://github.com/Noahener)",
-  "license": "UNLICENSED",
+  "license": "MPL-2.0",
   "homepage": "https://github.com/Noahener/nolivo",
   "repository": {
     "type": "git",

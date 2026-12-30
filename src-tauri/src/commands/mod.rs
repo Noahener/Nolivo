@@ -3,6 +3,7 @@ pub mod items;
 pub mod library;
 pub mod profiles;
 pub mod security;
+pub mod share;
 pub mod transfer;
 pub mod web;
 pub mod window;

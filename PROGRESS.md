@@ -1,5 +1,24 @@
 # Progress
 
+## F1 Mobile foundation, MPL-2.0, website, and About update (2026-12-30)
+
+- Switched project license to **MPL-2.0** (`LICENSE`, `package.json`, `crates/nolivo-core/Cargo.toml`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`, `src/i18n.ts`, `README.md`, `src/Profiles.test.tsx`, `tests/desktop/profiles.py`, and `nolivo-site/index.html`).
+- Removed the **Report by email** button from About (`src/components/settings/About.tsx`, `src/i18n.ts`, `src/api/profiles.ts`, `src-tauri/src/commands/profiles.rs`, `src/Profiles.test.tsx`).
+- Updated `nolivo-site/index.html` with an Android APK download button, updated mobile status notice, and MPL-2.0 footer.
+- Implemented F1 mobile application layer on top of `nolivo-core` (no schema or format change):
+  - Mobile shell (`src/components/BottomNav.tsx`, `src/lib/usePhone.ts`, `src/styles/tokens.css`, `src/styles.css`, `index.html`).
+  - Mobile lifecycle (`src/lib/useMobileLifecycle.ts`): draft flush on `visibilitychange`/`pagehide`, optional per-profile lock-on-background, soft-keyboard chrome hiding via `visualViewport`, Android back-button routing.
+  - Editor undo/redo toolbar buttons (`src/components/Markdown.tsx`), offline status badges (`src/pages/WebArchive.tsx`), coarse-pointer Explore focus guard (`src/pages/Explore.tsx`).
+  - Share Sheet intake (`src-tauri/src/commands/share.rs`, `src/api/share.ts`, `src/components/ShareBanner.tsx`).
+  - Mobile `content://` / security-scoped URL private staging via `tauri-plugin-fs` (`src-tauri/src/mobile_files.rs`), wired into backup/restore, export/import, attachments, and library.
+  - Android manifest patcher (`scripts/android-manifest.mjs`), iOS `Info.plist` patcher (`scripts/ios-info-plist.mjs`), reference Android Keystore module (`src-tauri/mobile/android/NolivoKeystore.kt`), and CI workflows (`.github/workflows/android.yml`, `.github/workflows/ios.yml`).
+- Verified locally on Windows:
+  - `npm ci`: 0 vulnerabilities.
+  - `npm test`: 14/14 files, 111/111 tests passed.
+  - `npm run build` (`tsc && vite build`): succeeded in 2.07s.
+  - Manifest/plist patch scripts dry-run verified on synthetic XML/plist files.
+- **Not verified locally:** `cargo test` / `cargo clippy` (no MSVC `link.exe` on this workstation), Android APK build (no JDK/SDK/NDK), iOS build (no macOS/Xcode), and real-device/emulator testing. Full breakdown in [docs/mobile-plan.md](docs/mobile-plan.md).
+
 ## 1.0.2 (2026-12-30): third-party notices
 
 `npm run licenses` writes `THIRD-PARTY-NOTICES.txt` from the Rust and npm

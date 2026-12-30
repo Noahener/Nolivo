@@ -1,4 +1,4 @@
-import { Bug, Mail, ScrollText } from "lucide-react";
+import { Bug, ScrollText } from "lucide-react";
 import { type MouseEvent, useState } from "react";
 import { openLink } from "../../api/profiles";
 import { useApp } from "../../context";
@@ -46,7 +46,6 @@ export default function About() {
         <p>{t.bug.help}</p>
         <div className="row-actions">
           <Button icon={Bug} onClick={() => openLink("bug").catch(fail)}>{t.bug.report}</Button>
-          <Button variant="quiet" icon={Mail} onClick={() => openLink("bug_email").catch(fail)}>{t.bug.byEmail}</Button>
         </div>
       </section>
       <section className="panel">

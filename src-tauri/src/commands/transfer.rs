@@ -1,12 +1,11 @@
 //! Export, import and attachments. As with backups, every path comes from a
 //! native file picker opened here.
 
-use crate::AppState;
+use crate::{AppState, mobile_files};
 use base64::Engine;
-use nolivo_core::{Attachment, Error, ImportSummary, MAX_ATTACHMENT_BYTES, is_inside};
+use nolivo_core::{Attachment, Error, ImportSummary, MAX_ATTACHMENT_BYTES};
 use serde::Serialize;
 use std::io::Read;
-use std::path::PathBuf;
 use std::sync::PoisonError;
 use std::sync::atomic::AtomicBool;
 use tauri::{AppHandle, State};
@@ -20,10 +19,6 @@ const MAX_PREVIEW_BYTES: i64 = 10 * 1024 * 1024;
 
 fn code(error: Error) -> &'static str {
     error.code()
-}
-
-fn local(path: FilePath) -> CommandResult<PathBuf> {
-    path.into_path().map_err(|_| "file_error")
 }
 
 #[derive(Serialize)]
@@ -53,16 +48,13 @@ pub async fn export_package(
     else {
         return Ok(None);
     };
-    let mut path = local(chosen)?;
-    if path.extension().is_none() {
-        path.set_extension("zip");
-    }
-    if is_inside(&path, &state.root) {
-        return Err("backup_location");
-    }
-    let entries = state.vault()?.export_package(&path).map_err(code)?;
+    let mut entries = 0usize;
+    let shown = mobile_files::write_destination(&app, &state.root, &chosen, Some("zip"), |path| {
+        entries = state.vault()?.export_package(path).map_err(code)?;
+        Ok(())
+    })?;
     Ok(Some(Exported {
-        path: path.display().to_string(),
+        path: shown,
         entries,
     }))
 }
@@ -81,20 +73,23 @@ pub enum ImportChoice {
 }
 
 fn preview(
+    app: &AppHandle,
     state: &State<AppState>,
-    path: &std::path::Path,
+    chosen: &FilePath,
     secret: Option<&str>,
 ) -> CommandResult<ImportChoice> {
-    let shown = path.display().to_string();
-    match state.vault()?.stage_import(path, secret) {
+    let staged = mobile_files::stage_input(app, &state.root, chosen, None)?;
+    let shown = match chosen {
+        FilePath::Url(_) => staged.name.clone(),
+        FilePath::Path(_) => staged.path.display().to_string(),
+    };
+    match state.vault()?.stage_import(&staged.path, secret) {
         Ok((token, summary)) => Ok(ImportChoice::Ready {
             token,
             path: shown,
             summary,
         }),
-        Err(e) if e.code() == "backup_needs_password" => {
-            Ok(ImportChoice::NeedsPassword { path: shown })
-        }
+        Err(e) if e.code() == "backup_needs_password" => Ok(ImportChoice::NeedsPassword { path: shown }),
         Err(e) => Err(code(e)),
     }
 }
@@ -113,22 +108,25 @@ pub async fn choose_import(
     else {
         return Ok(None);
     };
-    let path = local(chosen)?;
-    let choice = preview(&state, &path, None)?;
-    *state.chosen.lock().unwrap_or_else(PoisonError::into_inner) = Some(path);
+    let choice = preview(&app, &state, &chosen, None)?;
+    *state.chosen.lock().unwrap_or_else(PoisonError::into_inner) = Some(chosen);
     Ok(Some(choice))
 }
 
 #[tauri::command(async)]
-pub fn open_chosen_import(state: State<AppState>, secret: String) -> CommandResult<ImportChoice> {
+pub fn open_chosen_import(
+    app: AppHandle,
+    state: State<AppState>,
+    secret: String,
+) -> CommandResult<ImportChoice> {
     let secret = Zeroizing::new(secret);
-    let path = state
+    let chosen = state
         .chosen
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
         .clone()
         .ok_or("no_pending_restore")?;
-    preview(&state, &path, Some(&secret))
+    preview(&app, &state, &chosen, Some(&secret))
 }
 
 #[tauri::command(async)]
@@ -165,13 +163,14 @@ pub async fn add_attachments(
     };
     let mut added = 0;
     for file in chosen {
-        let path = local(file)?;
-        let name = path
-            .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_default();
+        let staged = mobile_files::stage_input(
+            &app,
+            &state.root,
+            &file,
+            Some(MAX_ATTACHMENT_BYTES as u64),
+        )?;
         let mut bytes = Vec::new();
-        std::fs::File::open(&path)
+        std::fs::File::open(&staged.path)
             .and_then(|f| {
                 f.take(MAX_ATTACHMENT_BYTES as u64 + 1)
                     .read_to_end(&mut bytes)
@@ -179,7 +178,7 @@ pub async fn add_attachments(
             .map_err(|_| "file_error")?;
         let mut vault = state.vault()?;
         let db = vault.db().ok_or("archive_unavailable")?;
-        db.attach(&item_id, &name, &bytes).map_err(code)?;
+        db.attach(&item_id, &staged.name, &bytes).map_err(code)?;
         added += 1;
     }
     Ok(added)
@@ -241,12 +240,10 @@ pub async fn save_attachment(
     let Some(chosen) = app.dialog().file().set_file_name(name).blocking_save_file() else {
         return Ok(None);
     };
-    let path = local(chosen)?;
-    if is_inside(&path, &state.root) {
-        return Err("backup_location");
-    }
-    write_copy(&state, &id, &path)?;
-    Ok(Some(path.display().to_string()))
+    let shown = mobile_files::write_destination(&app, &state.root, &chosen, None, |path| {
+        write_copy(&state, &id, path)
+    })?;
+    Ok(Some(shown))
 }
 
 #[tauri::command(async)]
