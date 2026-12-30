@@ -96,7 +96,13 @@ fn hex(b: u8) -> Option<u8> {
 fn safe_temp_ext(name: &str) -> String {
     name.rsplit_once('.')
         .map(|(_, ext)| ext)
-        .filter(|ext| !ext.is_empty() && ext.len() <= 16 && ext.chars().all(|c| c.is_ascii_alphanumeric()))
+        .filter(|ext| {
+            !ext.is_empty()
+                && ext.len() <= 16
+                && ext
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '-')
+        })
         .map(|ext| format!(".{}", ext.to_ascii_lowercase()))
         .unwrap_or_default()
 }
