@@ -6,6 +6,7 @@ import * as backup from "./api/backup";
 import * as api from "./api/items";
 import * as profiles from "./api/profiles";
 import * as vault from "./api/vault";
+import * as frame from "./api/window";
 
 vi.mock("./api/items");
 vi.mock("./api/backup");
@@ -13,6 +14,7 @@ vi.mock("./api/vault");
 vi.mock("./api/transfer");
 vi.mock("./api/profiles");
 vi.mock("./api/library");
+vi.mock("./api/window");
 
 const TWO = {
   profiles: [{ id: "default", name: "" }, { id: "w1", name: "Work" }],
@@ -161,6 +163,15 @@ test("a bug can be reported from About, by issue or email", async () => {
   await click("Report a bug");
   await click("Report by email");
   expect(vi.mocked(profiles.openLink).mock.calls).toEqual([["bug"], ["bug_email"]]);
+});
+
+test("F11 toggles full screen and the title bar follows the theme", async () => {
+  await start();
+  await act(async () => void fireEvent.keyDown(window, { code: "F11", key: "F11" }));
+  expect(frame.toggleFullscreen).toHaveBeenCalledOnce();
+  await settings("Appearance");
+  await act(async () => void fireEvent.click(within(screen.getByRole("main")).getByLabelText("Dark")));
+  expect(frame.setWindowTheme).toHaveBeenLastCalledWith("dark");
 });
 
 test("every error the new commands report has words in both languages", async () => {

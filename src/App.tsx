@@ -7,6 +7,7 @@ import { AppContext, type View } from "./context";
 import { type Lang, errorText, strings } from "./i18n";
 import { type Theme, applyTheme, readPreference, storePreference } from "./lib/preferences";
 import { undoSuggestion } from "./api/items";
+import { setWindowTheme, toggleFullscreen } from "./api/window";
 import { archiveInfo, listProfiles, switchProfile } from "./api/profiles";
 import ProfilePicker from "./components/ProfilePicker";
 import { type Appearance, applyAppearance, readAppearance, storeAppearance } from "./lib/accent";
@@ -150,6 +151,8 @@ export default function App() {
   useEffect(() => {
     applyTheme(theme);
     storePreference("theme", theme);
+    // The title bar belongs to the system: ask it to match.
+    void Promise.resolve().then(() => setWindowTheme(theme)).catch(() => {});
   }, [theme]);
 
   const go = useCallback((next: View) => {
@@ -165,6 +168,11 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.code === "F11") {
+        e.preventDefault();
+        if (!e.repeat) void Promise.resolve().then(toggleFullscreen).catch(() => {});
+        return;
+      }
       if (!e.ctrlKey && !e.metaKey) return;
       // Locking works even while a confirmation is open.
       if (e.code === "KeyL" && ready && encrypted) {

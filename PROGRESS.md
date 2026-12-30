@@ -1,5 +1,12 @@
 # Progress
 
+## 1.0.1 (2026-12-30): full screen and title bar theme
+
+The owner built 1.0.0 with the workflow, ran it on Windows and published it.
+Added `F11` and a title bar that follows the theme. Core, UI and type checks
+pass on Linux; how full screen and the title bar look is **not verified** (no
+window manager in the build container).
+
 ## 1.0.0 (2026-12-30): P7, profiles, personalization, release
 
 Added local profiles, the Settings page, first-run guide, accent colors, the

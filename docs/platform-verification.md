@@ -3,7 +3,7 @@
 | Platform | State |
 | --- | --- |
 | Linux | Automated tests and desktop checks run (cloud container, virtual display) |
-| Windows | **NOT VERIFIED.** Core tests (encryption included) passed under Wine (last at 1.0.0); the app type-checks for `windows-gnu`; it has never been run |
+| Windows | **MOSTLY NOT VERIFIED.** The owner built it with the workflow and opened it on their computer (2026-12-30). Core tests (encryption included) passed under Wine (last at 1.0.0); the app type-checks for `windows-gnu`. The manual table below has not been gone through |
 | macOS | **NOT VERIFIED.** Nothing has been compiled or run |
 
 Wine is not Windows: it does not reproduce NTFS, antivirus, sync clients, the
@@ -24,7 +24,7 @@ cross-build has been tried.
     cargo clippy --workspace --all-targets -- -D warnings
 
 The manual `build` workflow (`.github/workflows/build.yml`) runs this part on
-Windows and Linux and produces installers. It has **never been run**.
+Windows and Linux and produces installers. Its Windows job produced an installer on 2026-12-30.
 
 ## Manual part
 

@@ -5,16 +5,16 @@
 | Platform | State of 1.0.0 |
 | --- | --- |
 | Linux x86_64 (WebKitGTK 4.1) | Automated tests and desktop checks run. Tested in a cloud container with a virtual display, not on physical desktops |
-| Windows 10/11 | **Not tested on Windows.** Core tests run under Wine, which is not Windows |
+| Windows 10/11 | Built by the workflow and started on a real computer; **otherwise untested** |
 | macOS | **Not built or tested** |
 
 ## Linux
 
 Debian, Ubuntu and relatives (needs `libwebkit2gtk-4.1`, installed by apt):
 
-    sudo apt install ./Nolivo_1.0.0_amd64.deb
+    sudo apt install ./Nolivo_1.0.1_amd64.deb
 
-Fedora and relatives: `sudo dnf install ./Nolivo-1.0.0-1.x86_64.rpm` (not
+Fedora and relatives: `sudo dnf install ./Nolivo-1.0.1-1.x86_64.rpm` (not
 installation tested). Sound and video playback need GStreamer plugins. "Keep
 unlocked on this device" needs a Secret Service such as GNOME Keyring or KWallet.
 

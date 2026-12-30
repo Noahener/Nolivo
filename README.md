@@ -6,10 +6,10 @@
 
 Nolivo is a personal archive for your journal, notes, saved web pages and files.
 It runs on your own computer, works without an internet connection, and keeps
-its data encrypted by default. Version **1.0.0**.
+its data encrypted by default. Version **1.0.1**.
 
-- **Platforms:** tested on Linux. Windows is built from the same code but has
-  **not been run on a real Windows computer yet**. See
+- **Platforms:** tested on Linux. Windows builds and starts, but has
+  **had very little testing on Windows**. See
   [Supported platforms](docs/install.md#supported-platforms).
 - **Languages:** English and Arabic (right to left).
 
@@ -85,7 +85,7 @@ Full instructions: [docs/install.md](docs/install.md).
 **Linux** (Debian, Ubuntu and relatives):
 
 ```
-sudo apt install ./Nolivo_1.0.0_amd64.deb
+sudo apt install ./Nolivo_1.0.1_amd64.deb
 ```
 
 An `.rpm` is also produced for Fedora and relatives (built, not installation
@@ -167,12 +167,14 @@ and the [format](docs/export-format.md).
 Everything is in Settings. Language and appearance apply to the whole app;
 security settings and data belong to each profile. There are no configuration
 files to edit. Shortcuts: `Ctrl/Cmd+N` new, `Ctrl/Cmd+Shift+N` quick capture,
-`Ctrl/Cmd+K` search, `Ctrl/Cmd+S` save, `Ctrl/Cmd+L` lock.
+`Ctrl/Cmd+K` search, `Ctrl/Cmd+S` save, `Ctrl/Cmd+L` lock,
+`F11` full screen.
 
 ## Troubleshooting and limitations
 
 - [Troubleshooting](docs/troubleshooting.md)
 - [Known limitations](docs/known-limitations.md)
+- [Release notes 1.0.1](docs/release-notes-1.0.1.md)
 - [Release notes 1.0.0](docs/release-notes-1.0.0.md)
 
 Found a bug? Use Settings → About → **Report a bug**, or open an issue. Please

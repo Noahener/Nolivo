@@ -156,6 +156,8 @@ pub fn run() {
             commands::profiles::setup_plain,
             commands::profiles::disable_encryption,
             commands::profiles::open_link,
+            commands::window::set_window_theme,
+            commands::window::toggle_fullscreen,
             commands::security::archive_status,
             commands::security::setup_begin,
             commands::security::setup_confirm,

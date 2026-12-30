@@ -1,6 +1,6 @@
 [package]
 name = "nolivo-core"
-version = "1.0.0"
+version = "1.0.1"
 authors = ["Yousef Adel <noahworks@proton.me>"]
 repository = "https://github.com/Noahener/nolivo"
 publish = false
